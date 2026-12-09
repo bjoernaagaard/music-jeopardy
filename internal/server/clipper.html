@@ -1,0 +1,1265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Music Jeopardy — Clip Studio</title>
+    <style>
+      :root {
+        --bg: #121316;
+        --surface: #1b1d22;
+        --surface-2: #24272f;
+        --border: rgba(239, 235, 226, 0.12);
+        --text: #efebe2;
+        --muted: #9a968c;
+        --accent: #e08e36;
+        --accent-soft: rgba(224, 142, 54, 0.22);
+        --green: #6fb98f;
+        --blue: #5ba4cf;
+        --danger: #d96b6b;
+        --mono:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        --sans:
+          system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        line-height: 1.4;
+        min-height: 100dvh;
+        display: grid;
+        grid-template-rows: auto 1fr;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 20px;
+        border-bottom: 1px solid var(--border);
+        background: var(--surface);
+        flex-wrap: wrap;
+      }
+      header h1 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header h1 span {
+        color: var(--accent);
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 2px 7px;
+        border: 1px solid rgba(224, 142, 54, 0.4);
+        border-radius: 999px;
+      }
+      .nav-links {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        font-size: 13px;
+      }
+      .nav-links a {
+        color: var(--muted);
+        text-decoration: none;
+        padding: 5px 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+      }
+      .nav-links a:hover {
+        color: var(--text);
+        border-color: rgba(239, 235, 226, 0.3);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 330px minmax(0, 1fr);
+        min-height: 0;
+      }
+      @media (max-width: 900px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        aside {
+          max-height: 36vh;
+          border-right: none;
+          border-bottom: 1px solid var(--border);
+        }
+      }
+
+      aside {
+        border-right: 1px solid var(--border);
+        background: var(--surface);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+      }
+      .sidebar-top {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border);
+      }
+      .sidebar-top input {
+        width: 100%;
+        padding: 8px 10px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        font-size: 13px;
+      }
+      .track-list {
+        overflow-y: auto;
+        padding: 8px;
+        flex: 1;
+      }
+      .cat-header {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        padding: 10px 8px 4px;
+        font-weight: 700;
+      }
+      .track-item {
+        width: 100%;
+        text-align: left;
+        background: transparent;
+        border: 1px solid transparent;
+        color: var(--text);
+        padding: 8px 10px;
+        border-radius: 7px;
+        cursor: pointer;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 4px 8px;
+        margin-bottom: 2px;
+        font-family: inherit;
+      }
+      .track-item:hover {
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .track-item.active {
+        background: var(--accent-soft);
+        border-color: rgba(224, 142, 54, 0.55);
+      }
+      .track-item .name {
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .track-item .meta {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .badge {
+        font-family: var(--mono);
+        font-size: 10px;
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: var(--surface-2);
+        color: var(--muted);
+        align-self: center;
+      }
+      .badge.reveal {
+        color: var(--blue);
+        border: 1px solid rgba(91, 164, 207, 0.35);
+      }
+      .badge.saved {
+        color: var(--green);
+      }
+
+      main {
+        padding: 20px 24px 32px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        max-width: 1040px;
+        width: 100%;
+      }
+      .title-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .title-bar h2 {
+        margin: 0 0 4px;
+        font-size: 20px;
+        line-height: 1.25;
+      }
+      .subtitle {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--muted);
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .nav-btns {
+        display: flex;
+        gap: 6px;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .wave-wrap {
+        position: relative;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        height: 132px;
+        overflow: hidden;
+        cursor: crosshair;
+        user-select: none;
+        touch-action: none;
+      }
+      canvas#waveform {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .wave-status {
+        position: absolute;
+        top: 8px;
+        right: 10px;
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--muted);
+        background: rgba(18, 19, 22, 0.8);
+        padding: 2px 7px;
+        border-radius: 4px;
+        pointer-events: none;
+      }
+      .time-readout {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .time-readout strong {
+        color: var(--text);
+      }
+      .time-readout .accent {
+        color: var(--accent);
+      }
+
+      .transport {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      button {
+        background: var(--surface-2);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 9px 13px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      button:hover:not(:disabled) {
+        border-color: rgba(239, 235, 226, 0.35);
+        background: #2c303a;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      button.primary {
+        background: var(--accent);
+        color: #141210;
+        border-color: var(--accent);
+      }
+      button.primary:hover:not(:disabled) {
+        background: #ec9c44;
+      }
+      button.preview {
+        background: rgba(91, 164, 207, 0.16);
+        border-color: rgba(91, 164, 207, 0.5);
+        color: #a8d8f5;
+      }
+      button.preview:hover:not(:disabled) {
+        background: rgba(91, 164, 207, 0.28);
+      }
+      button.set-start {
+        background: rgba(111, 185, 143, 0.15);
+        border-color: rgba(111, 185, 143, 0.5);
+        color: #a6e3be;
+      }
+      button.set-start:hover:not(:disabled) {
+        background: rgba(111, 185, 143, 0.28);
+      }
+      button.small {
+        padding: 5px 9px;
+        font-size: 12px;
+        font-family: var(--mono);
+      }
+
+      .controls-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 14px;
+      }
+      .field {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .field-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .field-head strong {
+        font-family: var(--mono);
+        font-size: 14px;
+        color: var(--text);
+        font-variant-numeric: tabular-nums;
+      }
+      .field input[type="range"] {
+        width: 100%;
+        accent-color: var(--accent);
+      }
+      .field input[type="number"] {
+        width: 90px;
+        padding: 5px 8px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--text);
+        border-radius: 5px;
+        font-family: var(--mono);
+        font-size: 13px;
+      }
+      .row {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .save-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding-top: 6px;
+        border-top: 1px solid var(--border);
+      }
+      .status-msg {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .status-msg.ok {
+        color: var(--green);
+      }
+      .status-msg.err {
+        color: var(--danger);
+      }
+
+      .shortcuts {
+        font-size: 12px;
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      kbd {
+        font-family: var(--mono);
+        font-size: 11px;
+        padding: 1px 5px;
+        border-radius: 4px;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Music Jeopardy <span>CLIP STUDIO</span></h1>
+      <div class="nav-links">
+        <a href="/host">Host Studio</a>
+        <a href="/board">Board</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside>
+        <div class="sidebar-top">
+          <input
+            id="filterInput"
+            type="search"
+            placeholder="Filter 37 tracks..."
+          />
+        </div>
+        <div id="trackList" class="track-list"></div>
+      </aside>
+
+      <main>
+        <div class="title-bar">
+          <div>
+            <h2 id="trackTitle">Loading tracks...</h2>
+            <div class="subtitle" id="trackMeta"></div>
+          </div>
+          <div class="nav-btns">
+            <button id="prevBtn" class="small">Prev</button>
+            <button id="nextBtn" class="small">Next</button>
+          </div>
+        </div>
+
+        <section class="card">
+          <div
+            class="wave-wrap"
+            id="waveWrap"
+            title="Click or drag to seek full song"
+          >
+            <canvas id="waveform"></canvas>
+            <div class="wave-status" id="waveStatus">Loading waveform...</div>
+          </div>
+
+          <div class="time-readout">
+            <span
+              >Playhead: <strong id="playheadTxt">0:00.0</strong> /
+              <span id="fullDurTxt">0:00</span></span
+            >
+            <span
+              >Clip window:
+              <strong class="accent" id="windowTxt"
+                >0:00.0 - 0:25.0</strong
+              ></span
+            >
+          </div>
+
+          <div class="transport">
+            <button id="playFullBtn">Play full song</button>
+            <button id="setStartBtn" class="set-start">
+              Set start to playhead (S)
+            </button>
+            <button id="previewClipBtn" class="preview">
+              Preview clip + fades (P)
+            </button>
+            <button id="playSavedBtn">Play saved MP3</button>
+            <button id="stopBtn">Stop</button>
+          </div>
+
+          <div class="controls-grid">
+            <div class="field">
+              <div class="field-head">
+                <span>Start time</span>
+                <strong id="startFmt">0:00.0</strong>
+              </div>
+              <input
+                id="startRange"
+                type="range"
+                min="0"
+                max="240"
+                step="0.1"
+                value="0"
+              />
+              <div class="row">
+                <input
+                  id="startNum"
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  value="0"
+                />
+                <button class="small" data-nudge="-5">-5s</button>
+                <button class="small" data-nudge="-1">-1s</button>
+                <button class="small" data-nudge="1">+1s</button>
+                <button class="small" data-nudge="5">+5s</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <span>Clip length</span>
+                <strong id="durFmt">25.0s</strong>
+              </div>
+              <input
+                id="durRange"
+                type="range"
+                min="5"
+                max="60"
+                step="0.5"
+                value="25"
+              />
+              <div class="row">
+                <input
+                  id="durNum"
+                  type="number"
+                  min="3"
+                  max="90"
+                  step="0.5"
+                  value="25"
+                />
+                <button class="small" data-dur="15">15s</button>
+                <button class="small" data-dur="20">20s</button>
+                <button class="small" data-dur="25">25s</button>
+                <button class="small" data-dur="30">30s</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <span>Fade in</span>
+                <strong id="fadeInFmt">0.25s</strong>
+              </div>
+              <input
+                id="fadeInRange"
+                type="range"
+                min="0"
+                max="5"
+                step="0.05"
+                value="0.25"
+              />
+              <div class="row">
+                <input
+                  id="fadeInNum"
+                  type="number"
+                  min="0"
+                  max="10"
+                  step="0.05"
+                  value="0.25"
+                />
+                <button class="small" data-fadein="0">0s</button>
+                <button class="small" data-fadein="0.25">0.25s</button>
+                <button class="small" data-fadein="1">1s</button>
+                <button class="small" data-fadein="2">2s</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <span>Fade out</span>
+                <strong id="fadeOutFmt">1.00s</strong>
+              </div>
+              <input
+                id="fadeOutRange"
+                type="range"
+                min="0"
+                max="5"
+                step="0.05"
+                value="1"
+              />
+              <div class="row">
+                <input
+                  id="fadeOutNum"
+                  type="number"
+                  min="0"
+                  max="10"
+                  step="0.05"
+                  value="1"
+                />
+                <button class="small" data-fadeout="0">0s</button>
+                <button class="small" data-fadeout="0.5">0.5s</button>
+                <button class="small" data-fadeout="1">1s</button>
+                <button class="small" data-fadeout="2">2s</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="save-bar">
+            <div class="status-msg" id="statusMsg">
+              Select a track, set the start and fades, then Save.
+            </div>
+            <button id="saveBtn" class="primary">Save clip to quiz</button>
+          </div>
+
+          <div class="shortcuts">
+            <span><kbd>Space</kbd> Play / pause full song</span>
+            <span><kbd>S</kbd> Set start to playhead</span>
+            <span><kbd>P</kbd> Preview clip + fades</span>
+            <span><kbd>←</kbd>/<kbd>→</kbd> Nudge start ±0.5s</span>
+            <span><kbd>Ctrl/Cmd+S</kbd> Save clip</span>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const els = {
+        filterInput: document.getElementById("filterInput"),
+        trackList: document.getElementById("trackList"),
+        trackTitle: document.getElementById("trackTitle"),
+        trackMeta: document.getElementById("trackMeta"),
+        prevBtn: document.getElementById("prevBtn"),
+        nextBtn: document.getElementById("nextBtn"),
+        waveWrap: document.getElementById("waveWrap"),
+        canvas: document.getElementById("waveform"),
+        waveStatus: document.getElementById("waveStatus"),
+        playheadTxt: document.getElementById("playheadTxt"),
+        fullDurTxt: document.getElementById("fullDurTxt"),
+        windowTxt: document.getElementById("windowTxt"),
+        playFullBtn: document.getElementById("playFullBtn"),
+        setStartBtn: document.getElementById("setStartBtn"),
+        previewClipBtn: document.getElementById("previewClipBtn"),
+        playSavedBtn: document.getElementById("playSavedBtn"),
+        stopBtn: document.getElementById("stopBtn"),
+        startRange: document.getElementById("startRange"),
+        startNum: document.getElementById("startNum"),
+        startFmt: document.getElementById("startFmt"),
+        durRange: document.getElementById("durRange"),
+        durNum: document.getElementById("durNum"),
+        durFmt: document.getElementById("durFmt"),
+        fadeInRange: document.getElementById("fadeInRange"),
+        fadeInNum: document.getElementById("fadeInNum"),
+        fadeInFmt: document.getElementById("fadeInFmt"),
+        fadeOutRange: document.getElementById("fadeOutRange"),
+        fadeOutNum: document.getElementById("fadeOutNum"),
+        fadeOutFmt: document.getElementById("fadeOutFmt"),
+        saveBtn: document.getElementById("saveBtn"),
+        statusMsg: document.getElementById("statusMsg"),
+      };
+
+      let clips = [];
+      let activeClipName = null;
+      let peaksCache = new Map();
+      let currentPeaks = null;
+      let playMode = "idle"; // "idle" | "full" | "preview" | "saved"
+      let rafId = 0;
+      let decodeSeq = 0;
+
+      // Full-song HTMLAudioElement routed through Web Audio GainNode for smooth live fade previews.
+      const fullAudio = new Audio();
+      fullAudio.preload = "auto";
+      fullAudio.crossOrigin = "same-origin";
+
+      const savedAudio = new Audio();
+      savedAudio.preload = "none";
+
+      let audioCtx = null;
+      let sourceNode = null;
+      let gainNode = null;
+      let previewStopTimer = 0;
+
+      function ensureAudioGraph() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
+          sourceNode = audioCtx.createMediaElementSource(fullAudio);
+          gainNode = audioCtx.createGain();
+          sourceNode.connect(gainNode);
+          gainNode.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+
+      function fmtTime(sec) {
+        const s = Math.max(0, Number(sec) || 0);
+        const mins = Math.floor(s / 60);
+        const rem = (s - mins * 60).toFixed(1).padStart(4, "0");
+        return `${mins}:${rem}`;
+      }
+
+      function activeClip() {
+        return clips.find((c) => c.clip === activeClipName) || null;
+      }
+
+      function setStatus(text, cls = "") {
+        els.statusMsg.textContent = text;
+        els.statusMsg.className = "status-msg" + (cls ? " " + cls : "");
+      }
+
+      function readForm() {
+        return {
+          start_sec: Math.max(0, parseFloat(els.startNum.value) || 0),
+          duration_sec: Math.max(
+            3,
+            Math.min(90, parseFloat(els.durNum.value) || 25)
+          ),
+          fade_in_sec: Math.max(
+            0,
+            Math.min(10, parseFloat(els.fadeInNum.value) || 0)
+          ),
+          fade_out_sec: Math.max(
+            0,
+            Math.min(10, parseFloat(els.fadeOutNum.value) || 0)
+          ),
+        };
+      }
+
+      function syncDisplays() {
+        const c = activeClip();
+        const v = readForm();
+        const maxStart = c
+          ? Math.max(0, (c.source_duration_sec || 240) - 3)
+          : 240;
+        els.startRange.max = maxStart.toFixed(1);
+        els.startRange.value = v.start_sec.toFixed(1);
+        els.startNum.value = v.start_sec.toFixed(1);
+        els.startFmt.textContent = fmtTime(v.start_sec);
+
+        els.durRange.value = v.duration_sec.toFixed(1);
+        els.durNum.value = v.duration_sec.toFixed(1);
+        els.durFmt.textContent = `${v.duration_sec.toFixed(1)}s`;
+
+        els.fadeInRange.value = v.fade_in_sec.toFixed(2);
+        els.fadeInNum.value = v.fade_in_sec.toFixed(2);
+        els.fadeInFmt.textContent = `${v.fade_in_sec.toFixed(2)}s`;
+
+        els.fadeOutRange.value = v.fade_out_sec.toFixed(2);
+        els.fadeOutNum.value = v.fade_out_sec.toFixed(2);
+        els.fadeOutFmt.textContent = `${v.fade_out_sec.toFixed(2)}s`;
+
+        els.windowTxt.textContent = `${fmtTime(v.start_sec)} - ${fmtTime(v.start_sec + v.duration_sec)}`;
+        drawWaveform();
+      }
+
+      function renderSidebar() {
+        const q = els.filterInput.value.trim().toLowerCase();
+        const grouped = new Map();
+        for (const c of clips) {
+          const hay =
+            `${c.category} ${c.label} ${c.clip} ${c.source}`.toLowerCase();
+          if (q && !hay.includes(q)) continue;
+          if (!grouped.has(c.category)) grouped.set(c.category, []);
+          grouped.get(c.category).push(c);
+        }
+
+        els.trackList.innerHTML = "";
+        for (const [cat, items] of grouped.entries()) {
+          const h = document.createElement("div");
+          h.className = "cat-header";
+          h.textContent = cat;
+          els.trackList.appendChild(h);
+          for (const c of items) {
+            const btn = document.createElement("button");
+            btn.className =
+              "track-item" + (c.clip === activeClipName ? " active" : "");
+            const pts = c.points > 0 ? `${c.points}` : "TEASER";
+            const roleBadge =
+              c.role === "answer_clip"
+                ? `<span class="badge reveal">ORIG</span>`
+                : `<span class="badge">${pts}</span>`;
+            btn.innerHTML = `
+            <div class="name">${escapeHtml(c.label)}</div>
+            ${roleBadge}
+            <div class="meta">
+              <span>${fmtTime(c.start_sec)}</span>
+              <span>${c.duration_sec}s</span>
+              <span>in ${c.fade_in_sec}s / out ${c.fade_out_sec}s</span>
+            </div>
+            <span class="badge saved">${c.saved_bytes ? `${Math.round(c.saved_bytes / 1024)}KB` : ""}</span>
+          `;
+            btn.onclick = () => selectClip(c.clip);
+            els.trackList.appendChild(btn);
+          }
+        }
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(
+          /[&<>"']/g,
+          (ch) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[ch]
+        );
+      }
+
+      function stopAll() {
+        clearTimeout(previewStopTimer);
+        fullAudio.pause();
+        savedAudio.pause();
+        if (gainNode && audioCtx) {
+          gainNode.gain.cancelScheduledValues(audioCtx.currentTime);
+          gainNode.gain.setValueAtTime(1, audioCtx.currentTime);
+        }
+        playMode = "idle";
+        els.playFullBtn.textContent = "Play full song";
+        els.previewClipBtn.textContent = "Preview clip + fades (P)";
+        els.playSavedBtn.textContent = "Play saved MP3";
+        drawWaveform();
+      }
+
+      function selectClip(clipName) {
+        stopAll();
+        activeClipName = clipName;
+        const c = activeClip();
+        if (!c) return;
+
+        els.trackTitle.textContent = c.label;
+        const pts = c.points > 0 ? `${c.points} pts` : "Warm-up teaser";
+        els.trackMeta.innerHTML = `
+        <span>${escapeHtml(c.category)}</span>
+        <span>${pts}</span>
+        <span>${escapeHtml(c.clip)}</span>
+        <span>${escapeHtml(c.source)}</span>
+      `;
+        els.fullDurTxt.textContent = fmtTime(c.source_duration_sec);
+
+        els.startNum.value = c.start_sec;
+        els.durNum.value = c.duration_sec;
+        els.fadeInNum.value = c.fade_in_sec;
+        els.fadeOutNum.value = c.fade_out_sec;
+        syncDisplays();
+        renderSidebar();
+
+        const srcUrl = `/api/clipper/source/${encodeURIComponent(c.clip)}`;
+        fullAudio.src = srcUrl;
+        fullAudio.currentTime = c.start_sec || 0;
+        els.playheadTxt.textContent = fmtTime(c.start_sec || 0);
+        setStatus(
+          `Loaded ${c.clip} (current start ${fmtTime(c.start_sec)}, length ${c.duration_sec}s).`
+        );
+
+        loadWaveform(c.clip, srcUrl);
+      }
+
+      async function loadWaveform(clipName, url) {
+        if (peaksCache.has(clipName)) {
+          currentPeaks = peaksCache.get(clipName);
+          els.waveStatus.textContent = "Click waveform to seek";
+          drawWaveform();
+          return;
+        }
+        currentPeaks = null;
+        els.waveStatus.textContent = "Decoding waveform...";
+        drawWaveform();
+        const mySeq = ++decodeSeq;
+        try {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const buf = await res.arrayBuffer();
+          if (mySeq !== decodeSeq) return;
+          const tmpCtx = new (
+            window.OfflineAudioContext || window.webkitOfflineAudioContext
+          )(1, 1, 44100);
+          const decoded = await tmpCtx.decodeAudioData(buf);
+          if (mySeq !== decodeSeq) return;
+          const ch = decoded.getChannelData(0);
+          const bins = 400;
+          const step = Math.max(1, Math.floor(ch.length / bins));
+          const peaks = new Float32Array(bins);
+          let maxPeak = 0.001;
+          for (let i = 0; i < bins; i++) {
+            let peak = 0;
+            const start = i * step;
+            const end = Math.min(ch.length, start + step);
+            for (let j = start; j < end; j += 8) {
+              const v = Math.abs(ch[j]);
+              if (v > peak) peak = v;
+            }
+            peaks[i] = peak;
+            if (peak > maxPeak) maxPeak = peak;
+          }
+          for (let i = 0; i < bins; i++) peaks[i] /= maxPeak;
+          peaksCache.set(clipName, peaks);
+          currentPeaks = peaks;
+          els.waveStatus.textContent = "Click waveform to seek";
+          drawWaveform();
+        } catch (err) {
+          if (mySeq !== decodeSeq) return;
+          els.waveStatus.textContent = "Audio ready (click bar to seek)";
+          drawWaveform();
+        }
+      }
+
+      function drawWaveform() {
+        const c = activeClip();
+        const canvas = els.canvas;
+        const rect = els.waveWrap.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(100, Math.floor(rect.width * dpr));
+        const h = Math.max(60, Math.floor(rect.height * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, w, h);
+
+        const dur = (c && c.source_duration_sec) || fullAudio.duration || 1;
+        const v = readForm();
+        const xStart = (v.start_sec / dur) * w;
+        const xEnd = Math.min(w, ((v.start_sec + v.duration_sec) / dur) * w);
+        const xFadeInEnd = Math.min(
+          xEnd,
+          ((v.start_sec + v.fade_in_sec) / dur) * w
+        );
+        const xFadeOutStart = Math.max(
+          xStart,
+          ((v.start_sec + v.duration_sec - v.fade_out_sec) / dur) * w
+        );
+
+        // Selected clip window highlight
+        ctx.fillStyle = "rgba(224, 142, 54, 0.22)";
+        ctx.fillRect(xStart, 0, Math.max(2, xEnd - xStart), h);
+
+        // Fade-in ramp triangle
+        if (xFadeInEnd > xStart) {
+          ctx.fillStyle = "rgba(111, 185, 143, 0.26)";
+          ctx.beginPath();
+          ctx.moveTo(xStart, h);
+          ctx.lineTo(xFadeInEnd, 0);
+          ctx.lineTo(xFadeInEnd, h);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Fade-out ramp triangle
+        if (xEnd > xFadeOutStart) {
+          ctx.fillStyle = "rgba(91, 164, 207, 0.26)";
+          ctx.beginPath();
+          ctx.moveTo(xFadeOutStart, 0);
+          ctx.lineTo(xEnd, h);
+          ctx.lineTo(xFadeOutStart, h);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Waveform bars
+        const mid = h / 2;
+        if (currentPeaks) {
+          const barW = w / currentPeaks.length;
+          for (let i = 0; i < currentPeaks.length; i++) {
+            const x = i * barW;
+            const bh = Math.max(2 * dpr, currentPeaks[i] * (h * 0.84));
+            const inWin = x >= xStart && x <= xEnd;
+            ctx.fillStyle = inWin ? "#f2a950" : "rgba(239, 235, 226, 0.28)";
+            ctx.fillRect(x, mid - bh / 2, Math.max(1, barW - dpr * 0.6), bh);
+          }
+        } else {
+          ctx.strokeStyle = "rgba(239, 235, 226, 0.2)";
+          ctx.lineWidth = 2 * dpr;
+          ctx.beginPath();
+          ctx.moveTo(0, mid);
+          ctx.lineTo(w, mid);
+          ctx.stroke();
+        }
+
+        // Window start & end markers
+        ctx.fillStyle = "#e08e36";
+        ctx.fillRect(xStart, 0, 2 * dpr, h);
+        ctx.fillRect(xEnd - 2 * dpr, 0, 2 * dpr, h);
+
+        // Playhead
+        const cur =
+          playMode === "saved"
+            ? v.start_sec + (savedAudio.currentTime || 0)
+            : fullAudio.currentTime || 0;
+        const xPlay = (cur / dur) * w;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(xPlay - dpr, 0, 2 * dpr, h);
+      }
+
+      function tick() {
+        if (playMode === "full" || playMode === "preview") {
+          els.playheadTxt.textContent = fmtTime(fullAudio.currentTime);
+          drawWaveform();
+        } else if (playMode === "saved") {
+          const v = readForm();
+          els.playheadTxt.textContent = fmtTime(
+            v.start_sec + savedAudio.currentTime
+          );
+          drawWaveform();
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function playFull(seekSec) {
+        ensureAudioGraph();
+        savedAudio.pause();
+        clearTimeout(previewStopTimer);
+        gainNode.gain.cancelScheduledValues(audioCtx.currentTime);
+        gainNode.gain.setValueAtTime(1, audioCtx.currentTime);
+        if (typeof seekSec === "number") {
+          fullAudio.currentTime = seekSec;
+        }
+        fullAudio.play();
+        playMode = "full";
+        els.playFullBtn.textContent = "Pause full song";
+        els.previewClipBtn.textContent = "Preview clip + fades (P)";
+        els.playSavedBtn.textContent = "Play saved MP3";
+      }
+
+      function previewClip() {
+        const v = readForm();
+        ensureAudioGraph();
+        savedAudio.pause();
+        clearTimeout(previewStopTimer);
+
+        fullAudio.currentTime = v.start_sec;
+        const now = audioCtx.currentTime;
+        gainNode.gain.cancelScheduledValues(now);
+        if (v.fade_in_sec > 0.01) {
+          gainNode.gain.setValueAtTime(0.0001, now);
+          gainNode.gain.linearRampToValueAtTime(1, now + v.fade_in_sec);
+        } else {
+          gainNode.gain.setValueAtTime(1, now);
+        }
+        if (v.fade_out_sec > 0.01) {
+          const outStart = now + Math.max(0, v.duration_sec - v.fade_out_sec);
+          gainNode.gain.setValueAtTime(1, outStart);
+          gainNode.gain.linearRampToValueAtTime(0.0001, now + v.duration_sec);
+        }
+
+        fullAudio.play();
+        playMode = "preview";
+        els.previewClipBtn.textContent = "Previewing clip...";
+        els.playFullBtn.textContent = "Play full song";
+        els.playSavedBtn.textContent = "Play saved MP3";
+
+        previewStopTimer = setTimeout(
+          () => {
+            if (playMode === "preview") stopAll();
+          },
+          v.duration_sec * 1000 + 80
+        );
+      }
+
+      function playSaved() {
+        const c = activeClip();
+        if (!c) return;
+        stopAll();
+        savedAudio.src = `/media/${encodeURIComponent(c.clip)}?v=${Date.now()}`;
+        savedAudio.play();
+        playMode = "saved";
+        els.playSavedBtn.textContent = "Playing saved MP3...";
+      }
+
+      savedAudio.addEventListener("ended", stopAll);
+      fullAudio.addEventListener("ended", stopAll);
+
+      async function saveClip() {
+        const c = activeClip();
+        if (!c) return;
+        const v = readForm();
+        els.saveBtn.disabled = true;
+        setStatus(
+          `Rendering ${c.clip} via ffmpeg (${fmtTime(v.start_sec)} for ${v.duration_sec}s)...`
+        );
+        try {
+          const res = await fetch("/api/clipper/render", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              clip: c.clip,
+              start_sec: v.start_sec,
+              duration_sec: v.duration_sec,
+              fade_in_sec: v.fade_in_sec,
+              fade_out_sec: v.fade_out_sec,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          const idx = clips.findIndex((item) => item.clip === c.clip);
+          if (idx >= 0) clips[idx] = data.entry;
+          renderSidebar();
+          setStatus(
+            `Saved ${data.entry.clip} (${Math.round(data.entry.saved_bytes / 1024)} KB) — start ${fmtTime(data.entry.start_sec)}, len ${data.entry.duration_sec}s, fade ${data.entry.fade_in_sec}s / ${data.entry.fade_out_sec}s.`,
+            "ok"
+          );
+        } catch (err) {
+          setStatus(`Save failed: ${err.message}`, "err");
+        } finally {
+          els.saveBtn.disabled = false;
+        }
+      }
+
+      // Seeking on waveform
+      let dragging = false;
+      function seekFromPointer(ev) {
+        const c = activeClip();
+        if (!c) return;
+        const rect = els.waveWrap.getBoundingClientRect();
+        const frac = Math.max(
+          0,
+          Math.min(1, (ev.clientX - rect.left) / rect.width)
+        );
+        const sec = frac * (c.source_duration_sec || fullAudio.duration || 1);
+        fullAudio.currentTime = sec;
+        els.playheadTxt.textContent = fmtTime(sec);
+        drawWaveform();
+      }
+      els.waveWrap.addEventListener("pointerdown", (ev) => {
+        dragging = true;
+        els.waveWrap.setPointerCapture(ev.pointerId);
+        seekFromPointer(ev);
+        if (playMode === "idle") playFull(fullAudio.currentTime);
+      });
+      els.waveWrap.addEventListener("pointermove", (ev) => {
+        if (dragging) seekFromPointer(ev);
+      });
+      els.waveWrap.addEventListener("pointerup", () => {
+        dragging = false;
+      });
+
+      // Wire inputs
+      function bindPair(rangeEl, numEl) {
+        rangeEl.addEventListener("input", () => {
+          numEl.value = rangeEl.value;
+          syncDisplays();
+        });
+        numEl.addEventListener("input", () => {
+          rangeEl.value = numEl.value;
+          syncDisplays();
+        });
+      }
+      bindPair(els.startRange, els.startNum);
+      bindPair(els.durRange, els.durNum);
+      bindPair(els.fadeInRange, els.fadeInNum);
+      bindPair(els.fadeOutRange, els.fadeOutNum);
+
+      document.querySelectorAll("[data-nudge]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const delta = parseFloat(btn.dataset.nudge);
+          els.startNum.value = Math.max(
+            0,
+            (parseFloat(els.startNum.value) || 0) + delta
+          ).toFixed(1);
+          syncDisplays();
+        });
+      });
+      document.querySelectorAll("[data-dur]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          els.durNum.value = btn.dataset.dur;
+          syncDisplays();
+        });
+      });
+      document.querySelectorAll("[data-fadein]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          els.fadeInNum.value = btn.dataset.fadein;
+          syncDisplays();
+        });
+      });
+      document.querySelectorAll("[data-fadeout]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          els.fadeOutNum.value = btn.dataset.fadeout;
+          syncDisplays();
+        });
+      });
+
+      els.playFullBtn.addEventListener("click", () => {
+        if (playMode === "full") stopAll();
+        else playFull();
+      });
+      els.setStartBtn.addEventListener("click", () => {
+        els.startNum.value = (fullAudio.currentTime || 0).toFixed(1);
+        syncDisplays();
+        setStatus(
+          `Start set to ${fmtTime(fullAudio.currentTime)} (not saved yet).`
+        );
+      });
+      els.previewClipBtn.addEventListener("click", previewClip);
+      els.playSavedBtn.addEventListener("click", playSaved);
+      els.stopBtn.addEventListener("click", stopAll);
+      els.saveBtn.addEventListener("click", saveClip);
+      els.filterInput.addEventListener("input", renderSidebar);
+
+      function stepTrack(delta) {
+        const idx = clips.findIndex((c) => c.clip === activeClipName);
+        if (idx < 0) return;
+        const nextIdx = (idx + delta + clips.length) % clips.length;
+        selectClip(clips[nextIdx].clip);
+      }
+      els.prevBtn.addEventListener("click", () => stepTrack(-1));
+      els.nextBtn.addEventListener("click", () => stepTrack(1));
+
+      window.addEventListener("keydown", (ev) => {
+        const tag = (ev.target && ev.target.tagName) || "";
+        if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "s") {
+          ev.preventDefault();
+          saveClip();
+          return;
+        }
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        if (ev.code === "Space") {
+          ev.preventDefault();
+          if (playMode === "idle") playFull();
+          else stopAll();
+        } else if (ev.key.toLowerCase() === "s") {
+          ev.preventDefault();
+          els.setStartBtn.click();
+        } else if (ev.key.toLowerCase() === "p") {
+          ev.preventDefault();
+          previewClip();
+        } else if (ev.key === "ArrowLeft") {
+          ev.preventDefault();
+          els.startNum.value = Math.max(
+            0,
+            (parseFloat(els.startNum.value) || 0) - 0.5
+          ).toFixed(1);
+          syncDisplays();
+        } else if (ev.key === "ArrowRight") {
+          ev.preventDefault();
+          els.startNum.value = (
+            (parseFloat(els.startNum.value) || 0) + 0.5
+          ).toFixed(1);
+          syncDisplays();
+        }
+      });
+
+      window.addEventListener("resize", drawWaveform);
+
+      async function init() {
+        try {
+          const res = await fetch("/api/clipper/tracks");
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          clips = data.clips || [];
+          renderSidebar();
+          if (clips.length > 0) selectClip(clips[0].clip);
+          rafId = requestAnimationFrame(tick);
+        } catch (err) {
+          setStatus(`Could not load tracks: ${err.message}`, "err");
+        }
+      }
+      init();
+    </script>
+  </body>
+</html>

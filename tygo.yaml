@@ -1,0 +1,10 @@
+# Generates the TypeScript quiz wire types from the Go JSON structs (run: tygo generate).
+packages:
+  - path: "github.com/bjoernaagaard/music-jeopardy/internal/quiz"
+    output_path: "internal/web/src/quiz-wire.gen.ts"
+    include_files:
+      - "board.go"
+      - "wire_types.go"
+    enum_style: "union"
+    type_mappings:
+      time.Time: "string"

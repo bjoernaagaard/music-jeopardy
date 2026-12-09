@@ -1,0 +1,16 @@
+# docker compose up
+# Then open http://localhost:8080/host and log in with the passcode printed in the logs
+# (docker compose logs music-jeopardy) or saved in ./music-jeopardy-data/passcode.txt.
+services:
+  music-jeopardy:
+    image: ghcr.io/bjoernaagaard/music-jeopardy:latest
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./music-jeopardy-data:/data
+    environment:
+      # Share over the internet with a free Cloudflare quick tunnel; the QR code follows it.
+      MUSIC_JEOPARDY_TUNNEL: "true"
+      # Or set the address phones should use on your own network instead:
+      # MUSIC_JEOPARDY_PUBLIC_URL: "http://192.168.1.20:8080"
+    restart: unless-stopped

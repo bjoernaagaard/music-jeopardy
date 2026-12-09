@@ -1,0 +1,102 @@
+{
+  "title": "Music Jeopardy",
+  "subtitle": "Eksempel-quiz",
+  "categories": [
+    {
+      "name": "Musikhistorie",
+      "clues": [
+        {
+          "points": 100,
+          "prompt": "Hvilken kunstner kaldes \"King of Pop\"?",
+          "answer": "Michael Jackson"
+        },
+        {
+          "points": 200,
+          "prompt": "Hvem var forsanger i Queen?",
+          "answer": "Freddie Mercury"
+        },
+        {
+          "points": 300,
+          "prompt": "Hvilket band udgav albummet \"Abbey Road\" i 1969?",
+          "answer": "The Beatles"
+        },
+        {
+          "points": 400,
+          "prompt": "Hvilket svensk band vandt Eurovision i 1974 med \"Waterloo\"?",
+          "answer": "ABBA"
+        },
+        {
+          "points": 500,
+          "prompt": "Hvilket band udgav \"Smells Like Teen Spirit\" i 1991?",
+          "answer": "Nirvana"
+        }
+      ]
+    },
+    {
+      "name": "Dansk musik",
+      "clues": [
+        {
+          "points": 100,
+          "prompt": "Hvilket dansk band udgav \"Barbie Girl\" i 1997?",
+          "answer": "Aqua"
+        },
+        {
+          "points": 200,
+          "prompt": "Hvem er forsanger i D-A-D?",
+          "answer": "Jesper Binzer"
+        },
+        {
+          "points": 300,
+          "prompt": "Hvilket år vandt Olsen Brothers Eurovision med \"Fly on the Wings of Love\"?",
+          "answer": "2000"
+        },
+        {
+          "points": 400,
+          "prompt": "Hvem skrev teksten til \"Der er et yndigt land\"?",
+          "answer": "Adam Oehlenschläger"
+        },
+        {
+          "points": 500,
+          "prompt": "Hvilken dansk festival holdes hvert år i Roskilde?",
+          "answer": "Roskilde Festival"
+        }
+      ]
+    },
+    {
+      "name": "Dine egne klip",
+      "clues": [
+        {
+          "points": 100,
+          "prompt": "Åbn Rediger i værtsstudiet og tryk på et felt.",
+          "answer": "Her skriver du spørgsmål, svar og point."
+        },
+        {
+          "points": 200,
+          "prompt": "Upload et lydklip (mp3, m4a, wav) til et felt.",
+          "answer": "Klippet spiller på projektoren, når feltet åbnes."
+        },
+        {
+          "points": 300,
+          "prompt": "Læg et svarklip på, fx originalen bag et sample.",
+          "answer": "Svarklippet spiller, når svaret vises."
+        },
+        {
+          "points": 400,
+          "prompt": "Tilføj et svarbillede, fx albumcoveret.",
+          "answer": "Billedet vises på projektoren sammen med svaret."
+        },
+        {
+          "points": 500,
+          "prompt": "Omdøb kategorien ved at trykke på navnet i Rediger.",
+          "answer": "Alt gemmes i quiz.json i datamappen."
+        }
+      ]
+    }
+  ],
+  "warmup": {
+    "category": "Opvarmning",
+    "points": 0,
+    "prompt": "Prøverunde: tryk på buzzeren, så hurtigt du kan!",
+    "answer": "Godt gået. Prøverunden giver ingen point."
+  }
+}

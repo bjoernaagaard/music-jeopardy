@@ -1,0 +1,6 @@
+/music-jeopardy
+/dist/
+*.log
+node_modules/
+/dev-data/
+/music-jeopardy-data/

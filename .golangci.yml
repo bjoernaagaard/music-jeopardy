@@ -1,0 +1,161 @@
+# golangci-lint v2 configuration aligned with go-best-practices and aakb.
+version: "2"
+
+linters:
+  default: none
+  enable:
+    - bodyclose
+    - errcheck
+    - forcetypeassert
+    - govet
+    - ineffassign
+    - nilerr
+    - rowserrcheck
+    - sqlclosecheck
+    - staticcheck
+    - unused
+    - wastedassign
+    - errname
+    - errorlint
+    - containedctx
+    - contextcheck
+    - fatcontext
+    - noctx
+    - depguard
+    - exhaustive
+    - gocritic
+    - iface
+    - recvcheck
+    - revive
+    - unconvert
+    - unparam
+    - exptostd
+    - modernize
+    - usestdlibvars
+    - usetesting
+    - gosec
+    - misspell
+    - nolintlint
+    - sloglint
+    - thelper
+    - funlen
+    - gocognit
+    - gocyclo
+    - nestif
+    - dupl
+
+  settings:
+    depguard:
+      rules:
+        leaf_packages:
+          list-mode: lax
+          files:
+            - "**/internal/quiz/**"
+          deny:
+            - pkg: "github.com/bjoernaagaard/music-jeopardy/internal/server"
+              desc: "internal/quiz must not import internal/server"
+            - pkg: "github.com/bjoernaagaard/music-jeopardy/internal/web"
+              desc: "internal/quiz must not import internal/web"
+        web_assets:
+          list-mode: lax
+          files:
+            - "**/internal/web/**"
+          deny:
+            - pkg: "github.com/bjoernaagaard/music-jeopardy/internal/quiz"
+              desc: "internal/web must not import internal/quiz"
+            - pkg: "github.com/bjoernaagaard/music-jeopardy/internal/server"
+              desc: "internal/web must not import internal/server"
+    dupl:
+      threshold: 60
+    errcheck:
+      check-blank: true
+    exhaustive:
+      default-signifies-exhaustive: true
+    funlen:
+      lines: 60
+      statements: 40
+    gocognit:
+      min-complexity: 20
+    gocyclo:
+      min-complexity: 15
+    govet:
+      enable-all: true
+      disable:
+        - fieldalignment
+        - shadow
+    nestif:
+      min-complexity: 4
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    revive:
+      rules:
+        - name: argument-limit
+          arguments: [5]
+        - name: blank-imports
+        - name: context-as-argument
+        - name: context-keys-type
+        - name: dot-imports
+        - name: early-return
+        - name: error-naming
+        - name: error-return
+        - name: errorf
+        - name: exported
+        - name: file-length-limit
+          arguments:
+            - max: 500
+              skip-comments: false
+              skip-blank-lines: false
+        - name: flag-parameter
+        - name: increment-decrement
+        - name: indent-error-flow
+        - name: package-comments
+        - name: range
+        - name: receiver-naming
+        - name: redefines-builtin-id
+        - name: superfluous-else
+        - name: time-naming
+        - name: unexported-return
+        - name: unreachable-code
+        - name: unused-parameter
+        - name: var-declaration
+        - name: var-naming
+    sloglint:
+      attr-only: false
+      context: scope
+      key-naming-case: snake
+      no-mixed-args: true
+      static-msg: true
+
+  exclusions:
+    generated: strict
+    rules:
+      - path: _templ\.go$
+        linters:
+          - all
+      - path: (^|/)(cmd|internal)/|^main\.go$|/main\.go$
+        linters:
+          - revive
+        text: "^(exported|package-comments|flag-parameter):"
+      - path: _test\.go
+        linters:
+          - revive
+        text: "^(flag-parameter|unused-parameter):"
+      - path: _test\.go
+        linters:
+          - containedctx
+          - dupl
+          - errcheck
+          - forcetypeassert
+          - funlen
+          - gosec
+          - unparam
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  exclusions:
+    generated: strict
+    paths:
+      - _templ\.go$

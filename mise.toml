@@ -1,0 +1,25 @@
+[tools]
+go = "1.27.4"
+golangci-lint = "2.15.0"
+node = "26.14.0"
+pnpm = "12.26.0"
+"go:golang.org/x/vuln/cmd/govulncheck" = "1.10.0"
+"go:github.com/gzuidhof/tygo" = "0.2.21"
+
+[tasks.ci]
+description = "Run every repo check: Go format, tidy, vet, golangci-lint, generated wire types, TypeScript build, Ultracite, tests, vulnerabilities, build"
+run = '''
+pnpm install --frozen-lockfile
+test -z "$(gofmt -l .)"
+go mod tidy -diff
+go vet ./...
+golangci-lint run ./...
+tygo generate
+pnpm run build:web
+git diff --exit-code -- internal/web
+test -z "$(git status --porcelain -- internal/web)"
+pnpm exec ultracite check
+go test ./...
+govulncheck ./...
+go build ./...
+'''
