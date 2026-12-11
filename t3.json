@@ -1,0 +1,25 @@
+{
+  "$schema": "https://t3.codes/schema/t3.json",
+  "scripts": [
+    {
+      "name": "Setup",
+      "command": "pnpm install --frozen-lockfile",
+      "icon": "configure",
+      "runOnWorktreeCreate": true,
+      "async": false
+    },
+    {
+      "name": "Dev server",
+      "command": "go run ./cmd/music-jeopardy -data ./dev-data -addr :18080 -open=false",
+      "icon": "play",
+      "previewUrl": "http://localhost:18080",
+      "autoOpenPreview": true,
+      "stopOnSettle": true
+    },
+    {
+      "name": "CI",
+      "command": "mise run ci",
+      "icon": "test"
+    }
+  ]
+}
