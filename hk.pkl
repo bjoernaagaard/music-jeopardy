@@ -1,0 +1,43 @@
+amends "hk:/Config.pkl"
+
+import "hk:/Builtins.pkl"
+
+steps {
+  ["go_fmt"] = Builtins.go_fmt
+  ["go_vet"] = Builtins.go_vet
+  ["golangci_lint"] = Builtins.golangci_lint
+  ["ultracite"] {
+    glob = List("internal/web/src/**/*.{ts,tsx,js,jsx,css,json}")
+    check = new CommandSpec {
+      command = "pnpm exec ultracite check"
+      effect = "read"
+    }
+    fix = new CommandSpec {
+      command = "pnpm exec ultracite fix"
+      effect = "write"
+    }
+  }
+}
+
+hooks {
+  ["pre-push"] {
+    steps {
+      ["go_mod_tidy"] {
+        glob = List("**/*.go", "go.mod", "go.sum")
+        clean_git_env = true
+        check = new CommandSpec {
+          command = "go mod tidy -diff"
+          effect = "read"
+        }
+      }
+      ["go_test"] {
+        glob = List("**/*.go", "go.mod", "go.sum")
+        clean_git_env = true
+        check = new CommandSpec {
+          command = "go test ./..."
+          effect = "read"
+        }
+      }
+    }
+  }
+}
